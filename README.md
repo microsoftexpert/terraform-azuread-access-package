@@ -38,11 +38,11 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ```mermaid
 flowchart LR
- group["tf-mod-azuread-group"]
- app["tf-mod-azuread-application"]
- user["tf-mod-azuread-user"]
- catalog["tf-mod-azuread-access-package-catalog"]
- pkg["tf-mod-azuread-access-package"]
+ group["terraform-azuread-group"]
+ app["terraform-azuread-application"]
+ user["terraform-azuread-user"]
+ catalog["terraform-azuread-access-package-catalog"]
+ pkg["terraform-azuread-access-package"]
  consumers["Assignments · Access Reviews · Reporting · My Access portal"]
 
  catalog -->|object_id => catalog_id| pkg
@@ -56,7 +56,7 @@ flowchart LR
  style catalog fill:#0078D4,color:#fff
 ```
 
-This module sits downstream of **`tf-mod-azuread-access-package-catalog`** (its keystone dependency) and consumes object IDs from group/application/user modules as resources and policy subjects.
+This module sits downstream of **`terraform-azuread-access-package-catalog`** (its keystone dependency) and consumes object IDs from group/application/user modules as resources and policy subjects.
 
 ---
 
@@ -121,7 +121,7 @@ The Terraform service principal must hold the following **before** `apply`:
 
 > ⚠️ **Admin consent required** — `EntitlementManagement.ReadWrite.All` (app role ID `9acd699f-1e81-4958-b001-93b1d2506e19`) is admin-consented. Without it every call returns **403**.
 
-> ⚠️ **`resource_associations` needs more than the app permission.** An application holding the `EntitlementManagement.ReadWrite.All` *application* permission can manage access packages and policies tenant-wide, **except managing resources in catalogs**. To add resources (the catalog/package associations), the SP must additionally be a **Catalog owner** on the target catalog. Grant this on the catalog from `tf-mod-azuread-access-package-catalog` before applying any `resource_associations`.
+> ⚠️ **`resource_associations` needs more than the app permission.** An application holding the `EntitlementManagement.ReadWrite.All` *application* permission can manage access packages and policies tenant-wide, **except managing resources in catalogs**. To add resources (the catalog/package associations), the SP must additionally be a **Catalog owner** on the target catalog. Grant this on the catalog from `terraform-azuread-access-package-catalog` before applying any `resource_associations`.
 
 > ⚠️ **Licensing (P2 / ID Governance).** Entitlement Management requires Microsoft Entra ID Governance (or Entra Suite / EMS E5); some capabilities also work under Entra ID P2. It is unavailable on P1 or free tiers. A newly applied/renewed license can take **up to 8 hours** to propagate to the API.
 
@@ -130,7 +130,7 @@ The Terraform service principal must hold the following **before** `apply`:
 ## 📁 Module Structure
 
 ```text
-tf-mod-azuread-access-package/
+terraform-azuread-access-package/
 ├── providers.tf # Terraform & azuread version pins (no provider block)
 ├── variables.tf # display_name, catalog_id, description, hidden + 2 deeply-typed collection maps + timeouts
 ├── main.tf # primary `this` + 3 for_each child collections (total renderer)
@@ -147,7 +147,7 @@ Smallest call that creates a real, governable access package with one direct-ass
 
 ```hcl
 module "marketing_access_package" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Marketing Campaign Access"
   description  = "Access to marketing campaign resources for the duration of the campaign."
@@ -170,9 +170,9 @@ module "marketing_access_package" {
 
 | Input | Type | Source module |
 |---|---|---|
-| `catalog_id` | `string` | `tf-mod-azuread-access-package-catalog.object_id` |
-| `resource_associations[*].resource_origin_id` | `string` | `tf-mod-azuread-group.object_id`, `tf-mod-azuread-application.object_id`, or any origin-system resource ID |
-| `assignment_policies[*].*.object_id` | `string` | `tf-mod-azuread-user.object_id`, `tf-mod-azuread-group.object_id` (policy requestors / approvers / reviewers) |
+| `catalog_id` | `string` | `terraform-azuread-access-package-catalog.object_id` |
+| `resource_associations[*].resource_origin_id` | `string` | `terraform-azuread-group.object_id`, `terraform-azuread-application.object_id`, or any origin-system resource ID |
+| `assignment_policies[*].*.object_id` | `string` | `terraform-azuread-user.object_id`, `terraform-azuread-group.object_id` (policy requestors / approvers / reviewers) |
 
 ### Emits
 
@@ -197,7 +197,7 @@ module "marketing_access_package" {
 
 ```hcl
 module "minimal" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Read-only Reporting Access"
   description  = "Access package for read-only reporting users."
@@ -218,7 +218,7 @@ module "minimal" {
 
 ```hcl
 module "hidden" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Privileged Tooling Access"
   description  = "Hidden from the My Access portal; assigned by administrators only."
@@ -240,7 +240,7 @@ module "hidden" {
 
 ```hcl
 module "self_service" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Self-Service App Access"
   description  = "Any directory member may request access."
@@ -267,7 +267,7 @@ module "self_service" {
 
 ```hcl
 module "specific_requestors" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Finance Tooling"
   description  = "Only the finance group may request."
@@ -298,7 +298,7 @@ module "specific_requestors" {
 
 ```hcl
 module "single_approval" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Approved App Access"
   description  = "Requires manager approval."
@@ -336,7 +336,7 @@ module "single_approval" {
 
 ```hcl
 module "two_stage_approval" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "High-Sensitivity Access"
   description  = "Two-stage approval with escalation fallback."
@@ -390,7 +390,7 @@ module "two_stage_approval" {
 
 ```hcl
 module "time_bound" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Contractor Access (90 days)"
   description  = "Expires after 90 days; extension permitted."
@@ -419,7 +419,7 @@ module "time_bound" {
 
 ```hcl
 module "reviewed" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Quarterly-Reviewed Access"
   description  = "Self-service with quarterly access reviews."
@@ -459,7 +459,7 @@ module "reviewed" {
 
 ```hcl
 module "questionnaire" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Project Access (with questions)"
   description  = "Requestors must answer a business-justification question."
@@ -511,7 +511,7 @@ module "questionnaire" {
 
 ```hcl
 module "with_resources" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "App + Group Bundle"
   description  = "Grants membership of a group and access to an application."
@@ -547,7 +547,7 @@ module "with_resources" {
 
 ```hcl
 module "production" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Loan Origination App Access"
   description  = "Governed access to the loan-origination application and its supporting group."
@@ -612,7 +612,7 @@ module "production" {
 
 ```hcl
 module "hardened" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Privileged Production Access"
   description  = "Tightly governed, hidden, short-lived, dual-stage approval, frequent reviews."
@@ -708,7 +708,7 @@ locals {
 }
 
 module "at_scale" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name        = "Multi-Policy Access Package"
   description         = "One package, three request channels."
@@ -730,30 +730,30 @@ output "policy_ids" {
 ```hcl
 # 1) Upstream: catalog (keystone dependency)
 module "catalog" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package-catalog?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-access-package-catalog?ref=v1.0.0"
   display_name = "Lending Catalog"
   description  = "Catalog for lending application entitlements."
 }
 
 # 2) Upstream: resources to be granted
 module "loan_app" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-application?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-application?ref=v1.0.0"
   display_name = "Loan Origination App"
 }
 
 module "loan_group" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-group?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-group?ref=v1.0.0"
   display_name = "loan-origination-users"
 }
 
 module "reviewers" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-group?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-group?ref=v1.0.0"
   display_name = "lending-access-reviewers"
 }
 
 # 3) This module: access package wired to all of the above
 module "loan_access_package" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-access-package?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-access-package?ref=v1.0.0"
 
   display_name = "Loan Origination Access"
   description  = "Governed access to the loan-origination app and its user group."
@@ -976,7 +976,7 @@ Applied to the `azuread_access_package` resource only.
 ## 🚀 Runbook
 
 ```powershell
-cd C:\GitHubCode\newazureadmodules\tf-mod-azuread-access-package
+cd C:\GitHubCode\newazureadmodules\terraform-azuread-access-package
 terraform init -backend=false
 terraform validate
 terraform fmt -check
@@ -1043,7 +1043,7 @@ resource_package_association_ids = {
 - [Microsoft Graph permissions reference — EntitlementManagement](https://learn.microsoft.com/graph/permissions-reference)
 - [Terraform: `azuread_access_package`](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/access_package)
 - [Terraform: `azuread_access_package_assignment_policy`](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/access_package_assignment_policy)
-- Sibling module: `tf-mod-azuread-access-package-catalog` (keystone dependency)
+- Sibling module: `terraform-azuread-access-package-catalog` (keystone dependency)
 
 ---
 

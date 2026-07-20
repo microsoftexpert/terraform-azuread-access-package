@@ -1,4 +1,4 @@
-# SCOPE — tf-mod-azuread-access-package
+# SCOPE — terraform-azuread-access-package
 
 ## Design intent
 Manages an Azure AD Entitlement Management access package together with its assignment
@@ -13,7 +13,7 @@ resource plus three `for_each` child collections keyed by caller-supplied stable
 - `azuread_access_package_resource_package_association` — `for_each` over `var.resource_associations`
 
 ## Out of scope / consumed by ID
-- `azuread_access_package_catalog` — created by `tf-mod-azuread-access-package-catalog`,
+- `azuread_access_package_catalog` — created by `terraform-azuread-access-package-catalog`,
   consumed here via the `catalog_id` input.
 - The directory objects referenced by resource associations (groups, applications,
   SharePoint sites) and by policy subjects (users, groups) — consumed by object ID only.
@@ -28,9 +28,9 @@ resource plus three `for_each` child collections keyed by caller-supplied stable
 ## Consumes
 | Input | Type | Source module |
 |---|---|---|
-| `catalog_id` | string | `tf-mod-azuread-access-package-catalog.object_id` |
-| `resource_associations[*].resource_origin_id` | string | `tf-mod-azuread-group.object_id`, `tf-mod-azuread-application.object_id`, or any origin-system resource ID |
-| `assignment_policies[*].*.object_id` | string | `tf-mod-azuread-user.object_id`, `tf-mod-azuread-group.object_id` (policy subjects: requestors, approvers, reviewers) |
+| `catalog_id` | string | `terraform-azuread-access-package-catalog.object_id` |
+| `resource_associations[*].resource_origin_id` | string | `terraform-azuread-group.object_id`, `terraform-azuread-application.object_id`, or any origin-system resource ID |
+| `assignment_policies[*].*.object_id` | string | `terraform-azuread-user.object_id`, `terraform-azuread-group.object_id` (policy subjects: requestors, approvers, reviewers) |
 
 ## Graph API permissions required
 | Permission | Type | App role ID | Admin consent | Required for |
@@ -46,7 +46,7 @@ resource plus three `for_each` child collections keyed by caller-supplied stable
 > manage access packages and policies tenant-wide, **except managing resources in catalogs**.
 > Adding resources to a catalog (`azuread_access_package_resource_catalog_association`) requires
 > the SP to additionally be a **Catalog owner** on the target catalog. Grant this on the catalog
-> created by `tf-mod-azuread-access-package-catalog` before applying `resource_associations`.
+> created by `terraform-azuread-access-package-catalog` before applying `resource_associations`.
 
 ## Emits
 | Output | Description | Consumed by |
@@ -63,7 +63,7 @@ resource plus three `for_each` child collections keyed by caller-supplied stable
 > packages carry no secrets, so there are no `sensitive` outputs.
 
 ## Provider gotchas
-- **Catalog must exist first** — use `tf-mod-azuread-access-package-catalog` and wire its
+- **Catalog must exist first** — use `terraform-azuread-access-package-catalog` and wire its
   `object_id` into `catalog_id`. Access packages cannot be created in an unpublished catalog.
 - **Catalog association before package association** — the provider requires the resource to
   be associated with the *catalog* before it can be associated with the *package*. This module
